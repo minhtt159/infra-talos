@@ -20,6 +20,7 @@ configMapGenerator:
   - name: es-apply-policies
     files:
       - policies/index-and-ilm-logs-envoy.txt
+      - policies/index-and-ilm-logs-k8s-events.txt
       - policies/index-and-ilm-logs-kubernetes.txt
 
 generatorOptions:
