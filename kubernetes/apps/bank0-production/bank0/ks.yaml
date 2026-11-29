@@ -13,6 +13,8 @@ spec:
       namespace: database
     - name: barman-cloud-plugin # ObjectStore CRD + WAL archiver sidecar
       namespace: database
+    - name: truenas-csi # provides the truenas-csi-iscsi StorageClass
+      namespace: truenas-csi
   path: ./kubernetes/apps/bank0-production/bank0/app
   postBuild:
     substituteFrom:

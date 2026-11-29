@@ -29,6 +29,10 @@ spec:
       # No `autopath`: it resolves the final bare name inside the `.` server
       # (-> 1.1.1.1 half the time), bypassing this pin - pods following the
       # ndots:5 search path got Cloudflare's public IPs for LAN-only answers.
+      # serve_stale: the router is the only upstream here, so a router DNS blip
+      # failed every *.hnimn.art lookup (2026-11-27: truenas-csi lost
+      # truenas.hnimn.art, "server misbehaving", all CSI pods restarted).
+      # Serve the last answer while the router is down.
       - zones:
           - zone: hnimn.art
             scheme: dns://
@@ -37,6 +41,8 @@ spec:
           - name: errors
           - name: cache
             parameters: "30"
+            configBlock: |-
+              serve_stale
           - name: forward
             parameters: . 10.1.80.1
       - zones:
