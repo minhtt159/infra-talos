@@ -1,5 +1,6 @@
 # agent-VM worker transcripts (homelab-platform agents/bin/agent-log-lifecycle,
 # daily `create` bulk with @timestamp). DATA STREAM; Garage S3 keeps the long tail.
+# task/model/tools are dashboard terms aggs: keyword, or dynamic mapping makes them text.
 # The pre-existing plain index of the same name blocks the stream — one-time,
 # in Dev Tools (an unshipped day is retried by the next daily cron run):
 #   POST _reindex {"source":{"index":"claude-worker-logs"},"dest":{"index":"claude-worker-logs-legacy"}}
@@ -45,7 +46,13 @@ PUT _index_template/claude-worker-logs_template
     },
     "mappings": {
       "properties": {
-        "@timestamp": { "type": "date" }
+        "@timestamp": { "type": "date" },
+        "task": { "type": "keyword" },
+        "type": { "type": "keyword" },
+        "model": { "type": "keyword" },
+        "tools": { "type": "keyword" },
+        "stop_reason": { "type": "keyword" },
+        "text": { "type": "text" }
       }
     }
   }
