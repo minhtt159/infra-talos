@@ -6,3 +6,4 @@ resources:
   - ./helmrelease-events.yaml
   - ./ocirepository.yaml
   - ./externalsecret.yaml
+  - ./prometheusrule.yaml

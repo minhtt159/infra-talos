@@ -2,6 +2,7 @@
 # Enforces the 50GB TOTAL cap across logs-* data streams (ILM handles the 30d
 # age cap; ES has no total-size ILM action). Deletes globally-oldest non-write
 # backing indices until under budget. Hourly — a log spike can't outrun it long.
+# --zero-replicas: single-node ES, so replicas=0 on every open index (else yellow).
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -31,6 +32,7 @@ spec:
                 - --es-url=https://elastic.hnimn.art
                 - --pattern=logs-*
                 - --max-bytes=53687091200 # 50 GiB total across logs-* streams
+                - --zero-replicas
               env:
                 - name: ES_API_KEY
                   valueFrom:

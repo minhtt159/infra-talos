@@ -1,0 +1,46 @@
+---
+# Single-node ES: replicas=0 everywhere (es-size-cap --zero-replicas), so
+# yellow is a real fault, not the normal state.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: elasticsearch
+spec:
+  groups:
+    - name: elasticsearch
+      rules:
+        - alert: ElasticsearchUnreachable
+          expr: elasticsearch_clusterinfo_up == 0 or absent(elasticsearch_clusterinfo_up)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Elasticsearch unreachable from the exporter for 10m
+            description: Logs are buffering in fluent-bit; every other Elasticsearch alert is blind.
+        - alert: ElasticsearchClusterRed
+          expr: elasticsearch_cluster_health_status{color="red"} == 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Elasticsearch cluster health is red
+            description: A primary shard is unassigned; writes to that index fail.
+        - alert: ElasticsearchClusterYellow
+          expr: elasticsearch_cluster_health_status{color="yellow"} == 1
+          for: 2h
+          labels:
+            severity: warning
+          annotations:
+            summary: Elasticsearch cluster health yellow for 2h
+            description: >-
+              A replica is unassigned. es-size-cap zeroes replicas hourly; if this
+              persists, check its Job log (API key may lack index settings privilege).
+        - alert: ElasticsearchDiskLow
+          expr: >-
+            min(elasticsearch_filesystem_data_available_bytes / elasticsearch_filesystem_data_size_bytes) < 0.15
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Elasticsearch data disk {{ $value | humanizePercentage }} free"
+            description: ES stops allocating shards at the 85% high watermark and goes read-only at 95%.
