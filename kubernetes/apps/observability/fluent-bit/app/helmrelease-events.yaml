@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/helm.toolkit.fluxcd.io/helmrelease_v2.json
+# Kubernetes Events -> data stream logs-k8s.events. Single-replica Deployment:
+# a DaemonSet would watch the API once per node and ship every event N times.
+# Generate_ID dedupes the 1h retention replay after a restart (409 = success).
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: fluent-bit-events
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: fluent-bit
+  interval: 1h
+  values:
+    kind: Deployment
+    replicaCount: 1
+    rbac:
+      eventsAccess: true
+    serviceMonitor:
+      enabled: true
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+      limits:
+        memory: 128Mi
+    envFrom:
+      - secretRef:
+          name: fluent-bit-es-credentials
+    config:
+      service: |
+        [SERVICE]
+            Daemon Off
+            Flush 5
+            Log_Level info
+            HTTP_Server On
+            HTTP_Listen 0.0.0.0
+            HTTP_Port 2020
+            Health_Check On
+
+      inputs: |
+        [INPUT]
+            Name kubernetes_events
+            Tag k8s.events
+            Kube_Retention_Time 1h
+            Mem_Buf_Limit 16MB
+
+      filters: ""
+
+      outputs: |
+        [OUTPUT]
+            Name es
+            Match k8s.events
+            Host elastic.hnimn.art
+            Port 443
+            Tls On
+            HTTP_User $${ES_USER}
+            HTTP_Passwd $${ES_PASSWORD}
+            Index logs-k8s.events
+            Suppress_Type_Name On
+            Write_Operation create
+            Generate_ID On
+            Logstash_Format Off
+            Trace_Error On
+            Buffer_Size False
+            Retry_Limit False

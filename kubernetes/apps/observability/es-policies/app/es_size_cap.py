@@ -32,9 +32,12 @@ class ES:
         self.auth = "ApiKey " + api_key
         self.ctx = None  # system CA bundle; TLS always verified
 
-    def _req(self, method, path):
-        req = urllib.request.Request(f"{self.base}/{path.lstrip('/')}", method=method)
+    def _req(self, method, path, body=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(f"{self.base}/{path.lstrip('/')}", data=data, method=method)
         req.add_header("Authorization", self.auth)
+        if data is not None:
+            req.add_header("Content-Type", "application/json")
         try:
             with urllib.request.urlopen(req, context=self.ctx, timeout=30) as r:
                 return r.status, r.read().decode()
@@ -56,6 +59,9 @@ def main():
     ap.add_argument("--pattern", default="logs-*")
     ap.add_argument("--max-bytes", type=int, required=True)
     ap.add_argument("--api-key", default=os.environ.get("ES_API_KEY", ""))
+    ap.add_argument("--zero-replicas", action="store_true",
+                    help="set number_of_replicas=0 on every open non-hidden index "
+                         "(single-node ES: a replica never allocates -> yellow)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if not args.api_key:
@@ -63,6 +69,21 @@ def main():
         return 2
 
     es = ES(args.es_url, args.api_key)
+    rc = cap(es, args)
+    if args.zero_replicas and not args.dry_run:
+        # covers indices other apps create without a template (yoke-*, ...);
+        # idempotent, so re-applying every run is fine
+        status, resp = es._req("PUT", "_all/_settings?expand_wildcards=open",
+                               {"index": {"number_of_replicas": 0}})
+        if status == 200:
+            print("[OK] number_of_replicas=0 on all open indices")
+        else:
+            print(f"[FAIL] zero replicas -> {status} {resp[:150]}")
+            rc = rc or 1
+    return rc
+
+
+def cap(es, args):
 
     # write (current) backing index per data stream — never delete these
     streams = es.json("GET", f"_data_stream/{args.pattern}").get("data_streams", [])

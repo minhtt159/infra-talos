@@ -1,0 +1,80 @@
+# Kubernetes Event objects (fluent-bit-events, in_kubernetes_events). DATA STREAM.
+# dynamic:false at the root: only the fields below are indexed; the rest of the
+# Event (managedFields, annotations...) stays in _source, never mapped.
+PUT _ilm/policy/ilm@logs-k8s.events
+{
+  "policy": {
+    "phases": {
+      "hot": {
+        "min_age": "0ms",
+        "actions": {
+          "rollover": {
+            "max_age": "30d",
+            "max_primary_shard_size": "5gb"
+          }
+        }
+      },
+      "delete": {
+        "min_age": "90d",
+        "actions": {
+          "delete": {}
+        }
+      }
+    },
+    "_meta": {
+      "description": "k8s Event objects — homelab",
+      "managed": true
+    }
+  }
+}
+PUT _index_template/logs-k8s.events_template
+{
+  "index_patterns": [
+    "logs-k8s.events*"
+  ],
+  "data_stream": {},
+  "priority": 200,
+  "template": {
+    "settings": {
+      "index.number_of_replicas": 0,
+      "index.lifecycle.name": "ilm@logs-k8s.events"
+    },
+    "mappings": {
+      "dynamic": false,
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "type": { "type": "keyword" },
+        "reason": { "type": "keyword" },
+        "message": { "type": "text" },
+        "count": { "type": "long" },
+        "action": { "type": "keyword" },
+        "reportingComponent": { "type": "keyword" },
+        "reportingInstance": { "type": "keyword" },
+        "firstTimestamp": { "type": "date" },
+        "lastTimestamp": { "type": "date" },
+        "eventTime": { "type": "date" },
+        "source": {
+          "properties": {
+            "component": { "type": "keyword" },
+            "host": { "type": "keyword" }
+          }
+        },
+        "involvedObject": {
+          "properties": {
+            "kind": { "type": "keyword" },
+            "namespace": { "type": "keyword" },
+            "name": { "type": "keyword" },
+            "fieldPath": { "type": "keyword" },
+            "uid": { "type": "keyword" }
+          }
+        },
+        "metadata": {
+          "properties": {
+            "namespace": { "type": "keyword" },
+            "name": { "type": "keyword" }
+          }
+        }
+      }
+    }
+  }
+}

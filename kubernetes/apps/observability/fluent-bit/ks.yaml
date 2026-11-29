@@ -5,6 +5,8 @@ kind: Kustomization
 metadata:
   name: fluent-bit
 spec:
+  dependsOn:
+    - name: es-policies # data stream templates must exist before the first write
   path: ./kubernetes/apps/observability/fluent-bit/app
   postBuild:
     substituteFrom:

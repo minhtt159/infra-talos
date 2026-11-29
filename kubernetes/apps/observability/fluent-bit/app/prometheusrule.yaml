@@ -1,0 +1,34 @@
+---
+# Retry_Limit False: retries_failed never moves, so stuck delivery shows up as
+# a sustained retry rate instead.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: fluent-bit
+spec:
+  groups:
+    - name: fluent-bit
+      rules:
+        - alert: FluentBitOutputRetrying
+          expr: sum by (pod, name) (rate(fluentbit_output_retries_total[5m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} output {{ $labels.name }} retrying for 15m"
+            description: Elasticsearch is rejecting or unreachable; chunks are piling up in the filesystem backlog.
+        - alert: FluentBitOutputDropping
+          expr: sum by (pod, name) (increase(fluentbit_output_dropped_records_total[10m])) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} output {{ $labels.name }} dropped records"
+            description: Records were discarded (unrecoverable error). Check the pod log for the bulk response.
+        - alert: FluentBitTailStalled
+          expr: sum by (pod) (rate(fluentbit_input_records_total{job="fluent-bit", name="tail.0"}[15m])) == 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.pod }} has read no container logs for 30m"
+            description: The tail input is stuck (paused on Mem_Buf_Limit, or lost its files); that node's logs are not shipped.
