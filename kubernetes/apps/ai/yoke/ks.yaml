@@ -5,5 +5,8 @@ kind: Kustomization
 metadata:
   name: yoke
 spec:
+  dependsOn:
+    - name: truenas-csi # provides the truenas-csi-iscsi StorageClass
+      namespace: truenas-csi
   path: ./kubernetes/apps/ai/yoke/app
   targetNamespace: ai
