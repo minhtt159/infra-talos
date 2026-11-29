@@ -1,0 +1,35 @@
+# yoke hub audit sweep: monthly yoke-YYYY.MM indices, written with `index` + a
+# per-file-offset _id (idempotent retry), so these CAN'T be a data stream. No
+# rollover: ILM delete min_age counts from index creation (1st of the month).
+# Template applies to new months only; attach existing ones once in Dev Tools:
+#   PUT yoke-*/_settings {"index.lifecycle.name": "ilm@yoke"}
+PUT _ilm/policy/ilm@yoke
+{
+  "policy": {
+    "phases": {
+      "delete": {
+        "min_age": "90d",
+        "actions": {
+          "delete": {}
+        }
+      }
+    },
+    "_meta": {
+      "description": "yoke audit sweep — homelab",
+      "managed": true
+    }
+  }
+}
+PUT _index_template/yoke_template
+{
+  "index_patterns": [
+    "yoke-*"
+  ],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "index.number_of_replicas": 0,
+      "index.lifecycle.name": "ilm@yoke"
+    }
+  }
+}

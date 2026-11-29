@@ -1,0 +1,52 @@
+# agent-VM worker transcripts (homelab-platform agents/bin/agent-log-lifecycle,
+# daily `create` bulk with @timestamp). DATA STREAM; Garage S3 keeps the long tail.
+# The pre-existing plain index of the same name blocks the stream — one-time,
+# in Dev Tools (an unshipped day is retried by the next daily cron run):
+#   POST _reindex {"source":{"index":"claude-worker-logs"},"dest":{"index":"claude-worker-logs-legacy"}}
+#   DELETE claude-worker-logs
+#   PUT claude-worker-logs-legacy/_settings {"index.number_of_replicas":0}
+PUT _ilm/policy/ilm@claude-worker-logs
+{
+  "policy": {
+    "phases": {
+      "hot": {
+        "min_age": "0ms",
+        "actions": {
+          "rollover": {
+            "max_age": "30d",
+            "max_primary_shard_size": "5gb"
+          }
+        }
+      },
+      "delete": {
+        "min_age": "90d",
+        "actions": {
+          "delete": {}
+        }
+      }
+    },
+    "_meta": {
+      "description": "claude worker transcripts — homelab",
+      "managed": true
+    }
+  }
+}
+PUT _index_template/claude-worker-logs_template
+{
+  "index_patterns": [
+    "claude-worker-logs"
+  ],
+  "data_stream": {},
+  "priority": 200,
+  "template": {
+    "settings": {
+      "index.number_of_replicas": 0,
+      "index.lifecycle.name": "ilm@claude-worker-logs"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" }
+      }
+    }
+  }
+}

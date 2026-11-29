@@ -19,9 +19,11 @@ configMapGenerator:
       - es_size_cap.py
   - name: es-apply-policies
     files:
+      - policies/index-and-ilm-claude-worker-logs.txt
       - policies/index-and-ilm-logs-envoy.txt
       - policies/index-and-ilm-logs-k8s-events.txt
       - policies/index-and-ilm-logs-kubernetes.txt
+      - policies/index-and-ilm-yoke.txt
 
 generatorOptions:
   disableNameSuffixHash: false # keep the hash: it is the re-run trigger
