@@ -1,5 +1,6 @@
 ---
-# LAN VIP from the cilium `bgp` pool (10.1.81.0/24, advertised to the UDM-SE);
+# LAN VIP from the cilium `bgp` pool (10.1.80.224/27, advertised to the UDM-SE);
+# pinned so the address only changes on purpose (some clients use the IP).
 # external-dns (unifi webhook, `service` source) publishes the hostname.
 apiVersion: v1
 kind: Service
@@ -9,6 +10,7 @@ metadata:
     announce: bgp
   annotations:
     external-dns.kubernetes.io/hostname: mqtt.hnimn.art
+    lbipam.cilium.io/ips: "10.1.80.225"
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local # keep client IPs in the broker log

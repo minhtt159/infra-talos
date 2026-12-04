@@ -18,7 +18,7 @@ spec:
   infrastructure:
     annotations:
       external-dns.kubernetes.io/hostname: *hostname
-      lbipam.cilium.io/ips: "10.1.81.13" # cilium `bgp` pool; label on the Service via EnvoyProxy envoyService.labels
+      lbipam.cilium.io/ips: "10.1.80.237" # cilium `bgp` pool; label on the Service via EnvoyProxy envoyService.labels
   listeners:
     # Load-bearing: probe path + cluster-local path. No https-redirect route
     # binds here (../httpredirect.yaml names its parents explicitly).
