@@ -19,7 +19,7 @@ spec:
   infrastructure:
     annotations:
       external-dns.kubernetes.io/hostname: *hostname
-      lbipam.cilium.io/ips: "10.1.81.11" # cilium `bgp` pool; label on the Service via EnvoyProxy envoyService.labels
+      lbipam.cilium.io/ips: "10.1.80.235" # cilium `bgp` pool; label on the Service via EnvoyProxy envoyService.labels
   listeners:
     - name: http
       protocol: HTTP
