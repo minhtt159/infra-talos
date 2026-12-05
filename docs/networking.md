@@ -1,8 +1,7 @@
 # Networking & ingress
 
 - **LB VIPs** — Cilium LB IPAM pool `bgp` = reserved slice `10.1.80.225-254` of the
-  node subnet, outside DHCP; BGP `/32`s beat the router's connected route (was the
-  routed prefix `10.1.81.0/24`, kept in the pool until the move is done) ([`cilium/app/networks.yaml`](../kubernetes/apps/kube-system/cilium/app/networks.yaml)).
+  node subnet, outside DHCP; BGP `/32`s beat the router's connected route ([`cilium/app/networks.yaml`](../kubernetes/apps/kube-system/cilium/app/networks.yaml)).
   Opt-in per Service: label `announce: bgp` (gateways: EnvoyProxy `envoyService.labels`).
 - **BGP** — every node peers eBGP with the router ([`cilium/app/bgp.yaml`](../kubernetes/apps/kube-system/cilium/app/bgp.yaml)).
   A VIP is advertised as /32 only from nodes with a local endpoint, so

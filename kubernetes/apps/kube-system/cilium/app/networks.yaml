@@ -5,15 +5,11 @@ kind: CiliumLoadBalancerIPPool
 metadata:
   name: bgp
 spec:
-  # VIPs move from the routed prefix 10.1.81.0/24 to a reserved slice of the node
-  # subnet (10.1.80.224/27, outside UDM DHCP) so the site-to-site mesh carries them.
-  # The /32s still come from BGP and win over the router's connected /24.
-  # 10.1.81.0/24 stays only until every Service has moved; remove it after.
-  # allowFirstLastIPs applies to cidr blocks only, not start/stop.
+  # Reserved slice of the node subnet (10.1.80.224/27, outside UDM DHCP), so the
+  # site-to-site mesh carries the VIPs. The /32s come from BGP and win over the
+  # router's connected /24. A start/stop block skips .224/.255 by itself.
   # Opt-in via Service label announce=bgp.
-  allowFirstLastIPs: "No"
   blocks:
-    - cidr: "10.1.81.0/24"
     - start: "10.1.80.225"
       stop: "10.1.80.254"
   serviceSelector:
