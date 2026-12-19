@@ -54,7 +54,7 @@ spec:
       # it only runs npx, bump by hand on a node LTS change.
       baseImage: docker.io/library/node:26.15.0-alpine
       # renovate: datasource=npm depName=@headlamp-k8s/pluginctl
-      version: 0.1.1
+      version: 0.2.0
       resources:
         requests:
           cpu: 10m
