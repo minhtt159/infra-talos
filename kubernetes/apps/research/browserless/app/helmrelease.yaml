@@ -23,7 +23,7 @@ spec:
           app:
             image:
               repository: ghcr.io/browserless/chromium
-              tag: v2.64.4@sha256:cee2fee0b7c92dfb70f0ab0738801a358b8548e5fdb954d5ca9315e459d11a71
+              tag: v2.69.0@sha256:b909e5649f45ad0588d2b1942c6877ed3b0bead76bf14c330bc9c1f5669fbe50
             env:
               CONCURRENT: "3"
               TIMEOUT: "120000" # ms; kill a session after 2m idle
